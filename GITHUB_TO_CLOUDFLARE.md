@@ -1,153 +1,153 @@
-# GitHub se Cloudflare: map packs ki poori guide
+# From GitHub to Cloudflare: the complete guide for map packs
 
-Yeh guide batati hai ki VIRACE ke map (Mumbai, Switzerland aur baaki packs) pehle GitHub par kaise rakhe jaate hain, aur baad mein Cloudflare par kaise le jaate hain. Har kadam likha hai. Pehle poora padhiye, phir kaam shuru kijiye.
+This guide explains how the VIRACE maps (Mumbai, Switzerland and all others) are hosted on GitHub first, and how to move them to Cloudflare later. Every step is written down. Read it once from start to end, then begin.
 
-## 1. Pehle samajhiye
+## 1. The basics
 
-- **Pack** = ek map ki taiyaar file. Isme sirf game ka data hota hai, code nahi.
-- **packs.json** = packs ki list. Game sabse pehle yahi padhta hai: kaun sa pack hai, kitna bada hai, aur sahi hai ya nahi.
-- **GitHub Releases** = abhi packs yahin rahenge. Free hai.
-- **Cloudflare R2** = Cloudflare ka godown. Download ka paisa nahi lagta. Bahut zyada players ke liye bana hai.
+- **Pack** = one finished map file. It holds game data only, no program code.
+- **packs.json** = the list of packs. The game reads it first: which packs exist, how big they are, and whether a download arrived undamaged.
+- **GitHub Releases** = where the packs are for now. Free.
+- **Cloudflare R2** = Cloudflare's file storage. Downloads cost nothing. Made for very many players.
 
-Player ko kuch nahi karna padta. Woh game mein map chunta hai, game khud download karta hai, jaanchta hai aur laga deta hai.
+Players do not have to do anything special. They pick a map in the game; the game downloads it, checks it and installs it.
 
 | | GitHub Releases | Cloudflare R2 |
 |---|---|---|
-| Kharcha | Free | 10 GB tak free, uske baad lagbhag 0.015 dollar har GB, har mahine |
-| Card chahiye? | Nahi | Haan |
-| Apna domain chahiye? | Nahi | Haan |
-| Ek file | 2 GB se chhoti | Badi bhi chalegi |
-| Download ka kharcha | Kuch nahi | Kuch nahi |
-| Bahut zyada download par | GitHub speed kam kar sakta hai ya account rok sakta hai | Dikkat nahi |
+| Cost | Free | Free up to 10 GB, then about 0.015 dollars per GB each month |
+| Card needed? | No | Yes |
+| Own domain needed? | No | Yes |
+| Size of one file | Under 2 GB | Larger files work too |
+| Cost of downloads | None | None |
+| Very heavy traffic | GitHub may slow the downloads or limit the account | No problem |
 
-## 2. Kab badalna hai
+## 2. When to move
 
-GitHub par hi rahiye jab tak sab theek chal raha hai. Cloudflare par tab jaaiye jab inme se koi baat ho:
+Stay on GitHub as long as it works well. Move to Cloudflare when one of these happens:
 
-- Har mahine hazaaron log map download kar rahe hain.
-- Players bolein ki download bahut dheema hai ya ruk jaata hai.
-- GitHub ki taraf se zyada istemaal ka email aaye.
+- Thousands of people download maps every month.
+- Players say that downloads are very slow or stop.
+- GitHub writes to you about heavy use.
 
-Pehle se badalne ka koi fayda nahi, kyunki Cloudflare ke liye card aur domain chahiye.
+Moving early brings nothing, because Cloudflare needs a card and a domain.
 
-## 3. GitHub par pack kaise daalein
+## 3. How to put a pack on GitHub
 
-1. Game ka build ban jaane ke baad packs ka folder banaiye. Yeh command kuch upload nahi karti:
+1. After the game build is finished, make the folder with the packs. This command uploads nothing:
 
 ```
 python Tools/package_web_packs.py
 ```
 
-2. Command ke aakhir mein teen `gh` commands chhapti hain. Unhe usi order mein chalaiye:
-   - pehli nayi release banati hai
-   - doosri map ki files daalti hai
-   - teesri `packs.json` daalti hai
-3. **packs.json hamesha sabse aakhir mein.** Warna game ko list mil jaayegi par files nahi milengi.
-4. Browser mein VIRACE-Releases kholiye, Releases par jaaiye, aur dekhiye ki saari files aa gayi.
-5. Phone par game kholiye, ek chhota pack download kijiye, aur map chalakar dekhiye.
+2. At the end it prints three `gh` commands. Run them in this order:
+   - the first makes a new release
+   - the second uploads the map files
+   - the third uploads `packs.json`
+3. **Always upload packs.json last.** Otherwise the game gets a list of files that are not there yet.
+4. Open VIRACE-Releases in the browser, go to Releases, and check that all files are there.
+5. Open the game on a phone, download one small pack, and drive on that map.
 
-**Dhyan rahe:** pack sirf usi build ke game ke saath chalta hai. Naya build banega to `Config/DefaultGame.ini` mein `ContentVersion` ek badhana hai aur naya `Tag` dena hai, jaise `packs-v2`.
+**Important:** a pack only works with the game build it was made with. For every new build whose packs go online, raise `ContentVersion` by one in `Config/DefaultGame.ini` and set a new `Tag`, for example `packs-v2`.
 
-## 4. Cloudflare ki taiyaari (ek hi baar)
+## 4. Prepare Cloudflare (only once)
 
-Yeh kaam aapko khud karna hai, kyunki isme password aur card lagta hai. Password ya card number kisi ko chat mein mat bhejiye.
+You have to do this part yourself, because it needs your password and card. Never send a password or card number to anyone in a chat.
 
-1. dash.cloudflare.com par account banaiye aur email verify kijiye.
-2. Do kadam wali suraksha (2FA) chalu kijiye.
-3. Ek domain lijiye, jaise `aapkanaam.com`. Cloudflare se le sakte hain. Kahin aur se liya ho to use Cloudflare account mein jodiye.
-4. Left menu mein **R2** kholiye aur use chalu kijiye. Yahan card maanga jaata hai.
-5. Billing mein **budget alert** lagaiye, jaise 5 dollar. Kharcha badhe to email aayega.
-6. R2 mein **Create bucket** dabaiye. Naam: `virace-packs`.
-7. Bucket ki **Settings** mein **Custom Domains** par jaaiye aur `packs.aapkanaam.com` jodiye. Status Active hone tak rukiye.
+1. Make an account at dash.cloudflare.com and verify your email address.
+2. Turn on two-factor sign-in (2FA).
+3. Get a domain, for example `yourname.com`. You can buy it from Cloudflare. If you have one from another company, add it to your Cloudflare account.
+4. Open **R2** in the menu on the left and activate it. A card is asked for here.
+5. Set a **budget alert** in Billing, for example 5 dollars. You get an email if costs rise.
+6. In R2, choose **Create bucket**. Name: `virace-packs`.
+7. In the bucket's **Settings**, open **Custom Domains** and connect `packs.yourname.com`. Wait until its status is Active.
 
-**r2.dev wala pata mat istemaal kijiye.** Cloudflare khud kehta hai ki woh sirf test ke liye hai, aur zyada download par use dheema kar deta hai.
+**Do not use the r2.dev address.** Cloudflare says it is not for real use, and it slows down when there are many downloads.
 
-## 5. Files Cloudflare par daalna
+## 5. Upload the files to Cloudflare
 
-Badi files ke liye **rclone** naam ka free program theek rehta hai. Beech mein net jaaye to dobara chala sakte hain.
+The free program **rclone** is good for large files. If the connection breaks, you can simply run it again.
 
-1. rclone.org se rclone lijiye.
-2. Cloudflare mein R2 kholiye, phir **Manage API Tokens**. Ek token banaiye: sirf Object Read and Write, sirf `virace-packs` bucket ke liye.
-3. Token ki dono chaabi ek hi baar dikhti hain. Unhe password manager mein rakhiye. Kisi ko mat dikhaiye, aur GitHub par kabhi mat daaliye.
-4. `rclone config` chalaiye aur naya remote banaiye:
-   - naam: `r2`
+1. Get rclone from rclone.org.
+2. In Cloudflare, open R2, then **Manage API Tokens**. Make a token with Object Read and Write only, for the bucket `virace-packs` only.
+3. The two keys of the token are shown only once. Keep them in a password manager. Show them to nobody and never put them on GitHub.
+4. Run `rclone config` and make a new remote:
+   - name: `r2`
    - type: `s3`
    - provider: `Cloudflare`
-   - dono chaabi aur endpoint: jo Cloudflare ne dikhaya
-5. Files bhejiye. Folder ka naam wahi ho jo game ka `Tag` hai:
+   - the two keys and the endpoint: as shown by Cloudflare
+5. Send the files. The folder name must be the same as the game's `Tag`:
 
 ```
-rclone copy "PACKS_KA_FOLDER" r2:virace-packs/packs-v1 --exclude packs.json --progress
-rclone copy "PACKS_KA_FOLDER/packs.json" r2:virace-packs/packs-v1 --progress
+rclone copy "PACKS_FOLDER" r2:virace-packs/packs-v1 --exclude packs.json --progress
+rclone copy "PACKS_FOLDER/packs.json" r2:virace-packs/packs-v1 --progress
 ```
 
-6. Files sahi pahunchi ya nahi:
+6. Check that everything arrived:
 
 ```
-rclone check "PACKS_KA_FOLDER" r2:virace-packs/packs-v1
+rclone check "PACKS_FOLDER" r2:virace-packs/packs-v1
 ```
 
-7. Browser mein yeh pata kholiye. List dikhni chahiye:
+7. Open this address in the browser. You should see the list:
 
 ```
-https://packs.aapkanaam.com/packs-v1/packs.json
+https://packs.yourname.com/packs-v1/packs.json
 ```
 
-## 6. Game ko naya pata batana
+## 6. Tell the game the new address
 
-`Config/DefaultGame.ini` mein `[Virace.WebPacks]` ke neeche do line badalni hain:
+In `Config/DefaultGame.ini`, below `[Virace.WebPacks]`, change these two lines:
 
 ```
-BaseUrl=https://packs.aapkanaam.com
-OwnHost=packs.aapkanaam.com
+BaseUrl=https://packs.yourname.com
+OwnHost=packs.yourname.com
 ```
 
-- `BaseUrl` = files kahan hain. Aakhir mein `/` nahi lagana.
-- `OwnHost` = suraksha. Game sirf GitHub aur is ek pate se download karega, kisi aur se nahi.
-- Naye build ke packs hain to `Tag` aur `ContentVersion` bhi badhaiye.
+- `BaseUrl` = where the files are. No `/` at the end.
+- `OwnHost` = protection. The game downloads only from GitHub and from this one address, from nowhere else.
+- If the packs belong to a new build, raise `Tag` and `ContentVersion` too.
 
-Phir naya build banaiye aur update daaliye.
+Then make a new build and publish the update.
 
-## 7. Purane players ka kya hoga
+## 7. What happens to players with the old version
 
-Jinke phone mein purana game hai, unka game abhi bhi GitHub se hi download karega. Isliye:
+Their game still downloads from GitHub. So:
 
-- GitHub wali purani release **turant delete mat kijiye**.
-- Kam se kam 2 se 3 mahine rehne dijiye, jab tak zyadatar log update na kar lein.
-- Jo map pehle se download hai, woh chalta rahega.
+- **Do not delete the old GitHub release at once.**
+- Keep it for at least 2 to 3 months, until most players have updated.
+- Maps that are already on a phone keep working.
 
-## 8. Chalu karne se pehle ki jaanch
+## 8. Checklist before you switch
 
-- [ ] `packs.json` browser mein khulti hai
-- [ ] `rclone check` mein koi galti nahi
-- [ ] Phone par ek chhota pack download hua aur chala
-- [ ] Download beech mein roka aur dobara chalu kiya, wahin se aage badha
-- [ ] Mobile data par bhi chala
-- [ ] Budget alert laga hua hai
-- [ ] GitHub wali purani release abhi bhi maujood hai
+- [ ] `packs.json` opens in the browser
+- [ ] `rclone check` reports no differences
+- [ ] A small pack was downloaded on a phone, and the map works
+- [ ] A download was paused and continued from the same point
+- [ ] It also works on mobile data
+- [ ] The budget alert is set
+- [ ] The old GitHub release is still online
 
-## 9. Kuch galat ho to
+## 9. If something goes wrong
 
-| Dikkat | Kya karein |
+| Problem | What to do |
 |---|---|
-| Game mein map ki list nahi aati | `BaseUrl`, `OwnHost` aur `Tag` ek-ek akshar milaiye |
-| Browser mein 404 | Folder ka naam `Tag` se alag hai, ya file nahi pahunchi |
-| Error 429 | Aap r2.dev wala pata istemaal kar rahe hain. Apna domain lagaiye |
-| Download ke baad galti | File adhoori hai. `rclone copy` dobara chalaiye |
-| Pack purane game mein nahi chalta | Pack doosre build ka hai. `Tag` aur `ContentVersion` dekhiye |
-| Sab kuch bigad gaya | `BaseUrl` mein GitHub ka pata wapas daaliye aur naya build dijiye |
+| The game shows no list of maps | Compare `BaseUrl`, `OwnHost` and `Tag` letter by letter |
+| The browser shows 404 | The folder name differs from `Tag`, or the file is not there |
+| Error 429 | You are using the r2.dev address. Use your own domain |
+| Error after a download | The file is incomplete. Run `rclone copy` again |
+| A pack does not work in an old game | It belongs to another build. Check `Tag` and `ContentVersion` |
+| Nothing works any more | Put the GitHub address back into `BaseUrl` and publish a new build |
 
-GitHub ka pata, wapas jaane ke liye:
+The GitHub address, to go back:
 
 ```
 https://github.com/Alakshit-Pradhan/VIRACE-Releases/releases/download
 ```
 
-## 10. Kabhi mat bhooliye
+## 10. Never forget
 
-- Source code, asli project files aur chaabiyan (keys) kabhi public jagah mat daaliye. Sirf taiyaar packs.
-- Files pehle, `packs.json` aakhir mein.
-- Purani jagah tabhi band kijiye jab nayi jagah phone par chal jaaye.
-- Google Play par daalne se pehle Google ka niyam padhna hai: bahar se code download karna mana hai. Itne bade data packs bahar se dena chalega ya nahi, yeh tab pakka karna hai. Zaroorat padi to Google ka apna pack system use hoga.
+- Never put source code, original project files or keys in a public place. Finished packs only.
+- Files first, `packs.json` last.
+- Close the old place only when the new one works on a phone.
+- Before the game goes on Google Play, read Google's rules: downloading program code from outside is forbidden. Whether data packs of this size may come from outside must be confirmed then. If not, Google's own pack system is used.
 
-Daam aur niyam badal sakte hain. Shuru karne se pehle Cloudflare ka R2 pricing page aur GitHub ka About releases page ek baar dekh lijiye.
+Prices and rules can change. Before you start, look at Cloudflare's R2 pricing page and GitHub's page about releases.
